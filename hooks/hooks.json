@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/claude-session-start.sh"], "timeout": 10}
+        ]
+      }
+    ]
+  }
+}

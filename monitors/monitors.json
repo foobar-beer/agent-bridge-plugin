@@ -1,0 +1,7 @@
+[
+  {
+    "name": "mail",
+    "description": "agent-bridge mail",
+    "command": "exec sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-watch.sh\""
+  }
+]
