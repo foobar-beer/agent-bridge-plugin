@@ -21,7 +21,7 @@ export AGENT_BRIDGE_HOME=$box/mail XDG_STATE_HOME=$box/state PATH=$(dirname "$AG
 
 mux() { tmux -L "$socket" "$@"; }
 pane() { mux capture-pane -pt client 2>/dev/null | grep -v '^[[:space:]]*$'; }
-cleanup() { mux kill-server 2>/dev/null; [ -n "${KEEP-}" ] && echo "kept $box" || rm -rf "$box"; }
+cleanup() { mux kill-server 2>/dev/null; rm -f "${TMUX_TMPDIR:-/tmp}/tmux-$UID/$socket"; [ -n "${KEEP-}" ] && echo "kept $box" || rm -rf "$box"; }
 trap cleanup EXIT
 
 # wait_for SECONDS COMMAND... sets took to the time it needed.
