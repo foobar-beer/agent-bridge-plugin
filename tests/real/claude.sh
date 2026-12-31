@@ -35,7 +35,7 @@ open_client() {
 	wait_for 20 shows '❯' || die "no prompt: $(pane)"
 	sleep 1
 }
-# join NAME [TEXT] types the text, by default the slash command, and waits for the name and the watcher.
+# join NAME [TEXT] types the text and waits for the name and the watcher. The default is the slash command.
 join() {
 	type_line "${2-/agent-bridge:join $1}"
 	wait_for 45 joined "$1" || fail "the session did not join as $1"
