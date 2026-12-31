@@ -26,4 +26,4 @@ esac
 
 # The monitor tool does not pass GROK_SESSION_ID on, so the command names the session.
 printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"%s"}}\n' \
-	"This session has joined agent-bridge, but its watcher is not running, so new messages cannot wake it. Start it now with your monitor tool: command \`$CLI watch --client grok --session $GROK_SESSION_ID\`, persistent true, description \`agent-bridge mail\`. Then end the turn, there is nothing to report."
+	"This session has joined agent-bridge, but its watcher is not running, so new messages cannot wake it. Start it now with your monitor tool: command \`$CLI watch --client grok --session $GROK_SESSION_ID\`, persistent true, description \`agent-bridge mail\`. Then end the turn, there is nothing to report. If the owner refused the watcher before, do not try again."

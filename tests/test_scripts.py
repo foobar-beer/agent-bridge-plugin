@@ -48,7 +48,7 @@ class Case(unittest.TestCase):
         self.state = os.path.join(self.box, "state", "agent-bridge-plugin")
         self.env = {"PATH": self.bin + ":/usr/bin:/bin", "HOME": self.box, "FAKE": self.fake,
                     "XDG_STATE_HOME": os.path.join(self.box, "state")}
-        self.install("99.0.0")
+        self.install("v0.1.0")  # what a release prints
 
     def install(self, version):
         shutil.copy(os.path.join(ROOT, "tests", "fake", "agent-bridge"), self.bin)
@@ -81,7 +81,7 @@ class InstallHint(Case):
 
     def test_silent_with_a_good_version(self):
         for hook, event in self.HOOKS:
-            for version in (WANTED + "-abcdef012345", "0.1.0", "99.0.0", "dev"):
+            for version in (WANTED + "-abcdef012345", "v0.1.0", "v99.0.0", "0.1.0", "dev"):
                 self.put("version", version)
                 self.assertEqual(self.run_script(hook, event), "", version)
 
@@ -96,12 +96,12 @@ class InstallHint(Case):
             self.assertEqual(self.run_script(*second), "")
 
     def test_too_old_is_said_once(self):
-        for version in ("0.0.0-20200101000000-abcdef012345", "", "nonsense"):
+        for version in ("v0.0.0-20200101000000-abcdef012345", "0.0.0-20200101000000-abcdef012345", "", "very\\odd\"one"):
             shutil.rmtree(self.state, ignore_errors=True)
             self.put("version", version)
             message = json.loads(self.run_script(*self.HOOKS[0]))["systemMessage"]
             self.assertIn(INSTALL, message)
-            self.assertIn("too old" if version[:1] == "0" else "agent-bridge", message)
+            self.assertIn(version + " is too old" if version else "is not installed", message)
             self.assertEqual(self.run_script(*self.HOOKS[0]), "")
 
     def test_said_again_when_a_newer_version_is_required(self):
@@ -117,7 +117,7 @@ class InstallHint(Case):
 
     def test_nothing_is_downloaded(self):
         self.remove()
-        for tool in ("go", "curl", "wget", "git", "npm", "pip"):
+        for tool in ("gh", "go", "curl", "wget", "git", "npm", "pip"):
             path = os.path.join(self.bin, tool)
             with open(path, "w") as f:
                 f.write('#!/bin/sh\necho "%s $*" >>"$FAKE/downloads"\n' % tool)
@@ -139,6 +139,10 @@ class Versions(Case):
             self.assertTrue(at_least(newer, older), (newer, older))
             self.assertFalse(at_least(older, newer), (older, newer))
             self.assertTrue(at_least(older, older), older)
+        for have, want in (("v0.1.0", "0.1.0"), ("0.1.0", "v0.1.0"), ("v0.1.0", "v0.1.0"), ("v0.1.0", WANTED)):
+            self.assertTrue(at_least(have, want), (have, want))
+        for have, want in (("v0.0.9", "0.1.0"), ("0.0.9", "v0.1.0"), ("v0.0.9", "v0.1.0")):
+            self.assertFalse(at_least(have, want), (have, want))
         self.assertTrue(at_least("0.1.0+dirty", "0.1.0"))
 
 
@@ -279,6 +283,7 @@ class GrokStop(Case):
             out = json.loads(self.reply(event, members))["hookSpecificOutput"]
             self.assertEqual(out["hookEventName"], "Stop")
             self.assertIn("`agent-bridge watch --client grok --session g1`", out["additionalContext"])
+            self.assertIn("If the owner refused the watcher before, do not try again.", out["additionalContext"])
 
     def test_silent(self):
         monitor = [{"id": "x", "type": "monitor", "status": "running", "description": "agent-bridge mail"}]

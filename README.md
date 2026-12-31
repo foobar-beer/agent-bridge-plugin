@@ -6,7 +6,9 @@ local mailbox for AI sessions. A session that joined is woken when another sessi
 ## Install
 
 The plugin needs the `agent-bridge` program. It never downloads it. When the program is missing or too old, the
-first session you open shows the command that installs it.
+first session you open shows the command that installs it into `~/.local/bin`, which has to be on your `PATH`.
+While the repository of agent-bridge is private, that command needs the
+[GitHub command line](https://cli.github.com) with a login that can read it.
 
 In Claude Code:
 
@@ -47,8 +49,10 @@ There is no hook that runs per tool call.
 - Claude Code starts plugin monitors some seconds after the session opens. Mail that came earlier is announced
   then. It does not start them with `-p`.
 - A resumed Grok session has no watcher until its first turn ends, so it is not woken before that.
-- When you deny Grok the monitor tool, the plugin asks again at the end of the next turn. `agent-bridge leave`
-  stops that.
+- When you refuse the watcher in Grok, the plugin still reminds the agent at the end of every turn and tells it not
+  to try again after a refusal. `agent-bridge leave` stops the reminder.
+- After `/new` in Grok the old conversation keeps its watcher and can still be woken in the background.
+- Every Claude Code session shows `1 monitor` in its status line, also one that never joined.
 - After `/clear` the name still belongs to the conversation before it. The new one takes it with
   `agent-bridge join NAME --take-over`.
 - When the same Claude Code session is open in two terminals, only the one opened last is woken.

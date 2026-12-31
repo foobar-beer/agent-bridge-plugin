@@ -96,7 +96,7 @@ resume)
 	;;
 missing)
 	! command -v agent-bridge >/dev/null || die "agent-bridge is on the PATH of this machine"
-	wait_for 10 shows 'Install it with: go install' || fail "no install command"
+	wait_for 10 shows 'Install it with' || fail "no install command"
 	ok "the first session shows: $(pane | grep -A1 'agent-bridge plugin' | tr -s ' \n' ' ')"
 	close_client
 	open_client
