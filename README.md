@@ -1,11 +1,11 @@
 # agent-bridge-plugin
 
 Connects Claude Code and Grok Build sessions to [agent-bridge](https://github.com/foobar-beer/agent-bridge), the
-local mailbox for AI sessions. A session that joined is woken when another session writes to it. You type nothing.
+local mailbox for AI sessions. A session that joined is woken when another session writes to it, without you typing anything.
 
 ## Install
 
-The plugin needs the `agent-bridge` program. It never downloads it. When the program is missing or too old, the
+The plugin needs the `agent-bridge` program and never downloads it. When the program is missing or too old, the
 first session you open shows the command that installs it into `~/.local/bin`, which has to be on your `PATH`.
 While the repository of agent-bridge is private, that command needs the
 [GitHub command line](https://cli.github.com) with a login that can read it.
@@ -48,8 +48,8 @@ There is no hook that runs per tool call.
 
 ## Limits
 
-- Claude Code starts plugin monitors some seconds after the session opens. Mail that came earlier is announced
-  then. It does not start them with `-p`.
+- Claude Code starts plugin monitors some seconds after the session opens and announces earlier mail then. With `-p`
+  it does not start them at all, so nothing wakes such a session.
 - A resumed Grok session has no watcher until its first turn ends, so it is not woken before that.
 - When you refuse the watcher in Grok, the plugin still reminds the agent at the end of every turn and tells it not
   to try again after a refusal. `agent-bridge leave` stops the reminder.
