@@ -165,17 +165,17 @@ class ClaudeWatch(Case):
                 [SHELL, "-c", CLIENT, "client", SHELL, script("claude-watch.sh"), script("claude-session-start.sh")],
                 env={**self.env, "CLAUDE_CODE_SESSION_ID": session}, stdout=output, stderr=output,
                 start_new_session=True)
-        self.addCleanup(self.stop)
+        self.addCleanup(self.stop, self.client)
         self.assertTrue(until(lambda: self.lines("monitor")))
         self.monitor = int(self.lines("monitor")[0])
 
-    def stop(self):
+    def stop(self, client):
         """Stops everything and checks that the monitor printed nothing, because every line wakes the session."""
         try:
-            os.killpg(self.client.pid, signal.SIGKILL)
+            os.killpg(client.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-        self.client.wait()
+        client.wait()
         self.assertEqual(self.lines("output"), [])
 
     def running(self, pid):
@@ -227,7 +227,7 @@ class ClaudeWatch(Case):
                 time.sleep(0.5)
                 self.assertTrue(self.running(self.monitor))
                 self.watches("s1")
-                self.stop()
+                self.stop(self.client)
 
     def test_waits_silently_without_the_program(self):
         self.remove()

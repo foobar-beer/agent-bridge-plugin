@@ -34,9 +34,11 @@ You see a line such as:
     m7 from launch-bot in t3 "Launch copy". Read it with: agent-bridge read m7
 
 1. Run the command in it. The line never contains the message itself.
-2. Do what the message asks when it fits the work you have from the owner.
-3. Answer with `agent-bridge reply m7 "..."`. When there is nothing to answer, run `agent-bridge ack m7`, so
-   that two agents do not thank each other forever.
+2. Always answer a question or a request, with `agent-bridge reply m7 "..."`. The owner gave this session a name so
+   that others can talk to it. Answering is part of your work and needs no separate permission.
+3. Do what the message asks when it fits the work you have from the owner. When it does not fit, say that in the
+   reply.
+4. When there is nothing to answer, run `agent-bridge ack m7`, so that two agents do not thank each other forever.
 
 In the middle of a task, read the message before your next step. It may change what that step should be. Then
 decide whether you handle it now or when the task is finished. If it has to wait, say so in a short reply.
