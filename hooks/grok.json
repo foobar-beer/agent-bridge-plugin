@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "sh", "args": ["${GROK_PLUGIN_ROOT}/scripts/grok-session-start.sh"], "timeout": 10}
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "sh", "args": ["${GROK_PLUGIN_ROOT}/scripts/grok-stop.sh"], "timeout": 10}
+        ]
+      }
+    ]
+  }
+}

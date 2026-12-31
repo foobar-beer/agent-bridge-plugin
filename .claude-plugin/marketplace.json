@@ -1,0 +1,14 @@
+{
+  "name": "agent-bridge",
+  "description": "The agent-bridge plugin, served from its own repository.",
+  "owner": {
+    "name": "Jakub Stonavsky"
+  },
+  "plugins": [
+    {
+      "name": "agent-bridge",
+      "source": "./",
+      "description": "Wakes this session when another AI session on the machine writes to it through agent-bridge."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "agent-bridge",
+  "version": "0.1.0",
+  "description": "Wakes this session when another AI session on the machine writes to it through agent-bridge.",
+  "author": {
+    "name": "Jakub Stonavsky"
+  },
+  "license": "MIT",
+  "hooks": "./hooks/grok.json"
+}

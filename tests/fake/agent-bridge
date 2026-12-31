@@ -1,0 +1,14 @@
+#!/bin/sh
+# Stands in for the real program. FAKE is a directory that holds its answers and collects its calls.
+echo "$*" >>"$FAKE/calls"
+case $1 in
+version) echo "agent-bridge $(cat "$FAKE/version")" ;;
+who) cat "$FAKE/who" ;;
+watch)
+	echo "$CLAUDE_CODE_SESSION_ID" >>"$FAKE/watched"
+	[ ! -f "$FAKE/watch-exit" ] || exit "$(cat "$FAKE/watch-exit")"
+	trap 'kill $!; exit 0' TERM
+	sleep 30 &
+	wait
+	;;
+esac
