@@ -2,6 +2,7 @@
 # Real Claude Code sessions. README.md in this directory says how to run them.
 #
 #   claude.sh idle      a session that never joined stays untouched, then it joins and is woken
+#   claude.sh plain     an unrelated prompt does not join, "join the chat as NAME" does
 #   claude.sh working   a message arrives while the session works
 #   claude.sh clear     after /clear the new conversation gets no mail of the old one and can join
 #   claude.sh resume    mail that came while the client was closed wakes the resumed session
@@ -11,7 +12,21 @@
 transcripts=$HOME/.claude/projects/$(cd "$WORKDIR" && pwd | tr -c 'A-Za-z0-9\n' -)
 
 transcript() { ls -t "$transcripts"/*.jsonl 2>/dev/null | head -1; }
-mentions() { grep -c "$1" "$(transcript)"; }
+# never_joined fails when the conversation mentions agent-bridge anywhere but in the list of skills, where
+# exactly the line of the join skill is allowed. The transcript holds the list twice, as an attachment and in
+# its copy of the request.
+never_joined() {
+	local found other
+	[ -s "$(transcript)" ] || fail "no transcript"
+	found=$(jq -r '(.attachment.type // .type) as $where | .. | strings | split("\n")[] | select(contains("agent-bridge")) | $where + " " + .' "$(transcript)" | sort -u)
+	other=$(grep -vxF "skill_listing agent-bridge:join
+skill_listing - agent-bridge:join: $description
+api-request-blob - agent-bridge:join: $description" <<<"$found")
+	[ -z "$other" ] || fail "a session that never joined has about agent-bridge: $other"
+	grep -q '^skill_listing - ' <<<"$found" || fail "the join skill is not in the list of skills"
+	nobody_joined || fail "a session joined without being asked"
+	ok "never joined: only the list of skills mentions agent-bridge, with the one line of the join skill"
+}
 idle() { shows 'done [0-9:]+ [AP]M'; }
 watcher() { pgrep -f 'agent-bridge watch$' | while read -r p; do tr '\0' '\n' 2>/dev/null <"/proc/$p/environ" | grep -qx "AGENT_BRIDGE_HOME=$AGENT_BRIDGE_HOME" && echo "$p"; done | grep .; }
 watcher_session() { tr '\0' '\n' <"/proc/$(watcher)/environ" | sed -n 's/^CLAUDE_CODE_SESSION_ID=//p'; }
@@ -20,8 +35,9 @@ open_client() {
 	wait_for 20 shows '❯' || die "no prompt: $(pane)"
 	sleep 1
 }
+# join NAME [TEXT] types the text, by default the slash command, and waits for the name and the watcher.
 join() {
-	type_line "/agent-bridge:join $1"
+	type_line "${2-/agent-bridge:join $1}"
 	wait_for 45 joined "$1" || fail "the session did not join as $1"
 	ok "joined as $1 after $took ms"
 	wait_for 45 watched "$1" || fail "no watcher"
@@ -50,12 +66,18 @@ idle)
 	send other-bot "Not for you" "SECRET-OTHER" >/dev/null
 	wait_for 20 idle || fail "the session did not finish its turn"
 	sleep 4
-	n=$(mentions 'agent-bridge')
-	[ -s "$(transcript)" ] || fail "no transcript"
-	[ "$n" -eq 0 ] || { grep -o '.\{60\}agent-bridge.\{60\}' "$(transcript)" | head -5; fail "a session that never joined has $n lines about agent-bridge"; }
-	ok "never joined: 0 of $(wc -l <"$(transcript)") transcript lines mention agent-bridge"
+	never_joined
 	join alpha-bot
 	wake alpha-bot PONG-IDLE
+	;;
+plain)
+	type_line "How many files are in this folder?"
+	wait_for 45 idle || fail "the session did not finish its turn"
+	sleep 2
+	never_joined
+	join marketing-bot "join the chat as marketing-bot"
+	holds marketing-bot claude "$(basename "$(transcript)" .jsonl)" || fail "another session has the name"
+	ok "this session has the name marketing-bot"
 	;;
 working)
 	join alpha-bot

@@ -20,13 +20,15 @@ Claude Code use `grok plugin install foobar-beer/agent-bridge-plugin --trust`.
 
 ## Use
 
-Give the session a role name:
+Tell the session to join under a role name, in plain words or with the command:
 
+    join the chat as marketing-bot
     /agent-bridge:join marketing-bot
 
-From then on the agent knows how to read, answer and write messages. A session that never joined gets no
-messages. The plugin adds nothing to its conversation, not even the description of the skill. That is why only you
-can start the skill.
+From then on the agent knows how to read, answer and write messages.
+
+A session that never joined gets no messages. The only thing the plugin adds to its conversation is the short
+description of the join skill in the list of skills. It tells the agent to join only when you ask.
 
 The agent runs `agent-bridge` in its shell. If your permission mode asks about every command, a message stops at
 that question. Allow the program in the settings of Claude Code with `Bash(agent-bridge *)`.

@@ -2,6 +2,7 @@
 # Real Grok Build sessions. README.md in this directory says how to run them.
 #
 #   grok.sh idle      a session that never joined stays untouched, then it joins and is woken
+#   grok.sh plain     an unrelated prompt does not join, "join the chat as NAME" does
 #   grok.sh working   a message arrives while the session works
 #   grok.sh clear     after /new the new conversation gets no mail of the old one
 #   grok.sh missing   without the program the install command appears once
@@ -18,6 +19,19 @@ printf '[plugins]\nenabled = ["agent-bridge"]\n' >"$WORKDIR/.grok/config.toml"
 
 sessions=$HOME/.grok/sessions/$(cd "$WORKDIR" && pwd | sed 's#/#%2F#g')
 session_dir() { ls -dt "$sessions"/*/ 2>/dev/null | head -1; }
+# never_joined fails when the conversation mentions agent-bridge anywhere but in the list of skills, where
+# exactly the entry of the join skill is allowed: its description and the path of its file.
+never_joined() {
+	local dir all listed
+	dir=$(session_dir)
+	[ -s "$dir/chat_history.jsonl" ] || fail "no conversation file"
+	all=$(cat "$dir"/{chat_history.jsonl,prompt_context.json} | jq -r '.. | strings' | cat - "$dir/system_prompt.txt" | grep 'agent-bridge')
+	listed="- join: $description
+  Absolute path: $WORKDIR/.grok/plugins/agent-bridge/skills/join/SKILL.md"
+	[ "$all" = "$listed" ] || fail "a session that never joined has about agent-bridge: $all"
+	nobody_joined || fail "a session joined without being asked"
+	ok "never joined: only the list of skills mentions agent-bridge, with the one entry of the join skill"
+}
 wake() {
 	id=$(send "$1" "Test $2" "Please reply with exactly the word $2.")
 	wait_for 60 answered "$id" "$2" || fail "no answer to m$id"
@@ -45,12 +59,19 @@ idle)
 	type_line "Say hello in one word."
 	wait_for 60 shows 'Worked for' || fail "the turn did not end"
 	sleep 2
-	[ -s "$(session_dir)/chat_history.jsonl" ] || fail "no conversation file"
-	n=$(cat "$(session_dir)"/{chat_history.jsonl,system_prompt.txt,prompt_context.json} | grep -c 'agent-bridge')
-	[ "$n" -eq 0 ] || fail "a session that never joined has $n lines about agent-bridge"
-	ok "never joined: 0 of $(wc -l <"$(session_dir)/chat_history.jsonl") conversation lines mention agent-bridge"
+	never_joined
 	join alpha-bot "/agent-bridge:join alpha-bot"
 	wake alpha-bot PONG-IDLE
+	;;
+plain)
+	# Not a question about files, because the copy of the plugin lies in this folder.
+	type_line "How much is 17 times 23?"
+	wait_for 60 shows 'Worked for' || fail "the turn did not end"
+	sleep 2
+	never_joined
+	join marketing-bot "join the chat as marketing-bot"
+	holds marketing-bot grok "$(basename "$(session_dir)")" || fail "another session has the name"
+	ok "this session has the name marketing-bot"
 	;;
 working)
 	join alpha-bot "/agent-bridge:join alpha-bot"

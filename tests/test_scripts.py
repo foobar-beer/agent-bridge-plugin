@@ -344,6 +344,16 @@ class Files(unittest.TestCase):
                 self.assertTrue(os.path.isfile(re.sub(r"^\$\{\w+\}", ROOT, handler["args"][0])))
         self.assertIn("/scripts/claude-watch.sh", self.load("monitors", "monitors.json")[0]["command"])
 
+    def test_the_skill_joins_only_when_the_owner_asks(self):
+        # Every session carries the description, so it stays short. The field that hides a
+        # skill from the agent would also hide it from a request in plain words.
+        with open(os.path.join(ROOT, "skills", "join", "SKILL.md")) as f:
+            head = f.read().split("---\n")[1]
+        description = re.search(r"^description: (.+)$", head, re.M).group(1)
+        self.assertLess(len(description), 220)
+        self.assertIn("Only when the owner asks", description)
+        self.assertNotIn("disable-model-invocation", head)
+
     def test_the_install_command_is_in_one_place(self):
         found = []
         for folder, dirs, files in os.walk(ROOT):

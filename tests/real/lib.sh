@@ -42,6 +42,10 @@ type_line() { mux send-keys -t client -l "$1"; sleep 0.6; mux send-keys -t clien
 helper() { agent-bridge "$@" --as helper-bot --json; }
 send() { helper send --to "$1" --title "$2" "$3" | jq -r .id; }
 member() { agent-bridge who --as helper-bot --json | jq -e --arg n "$1" ".members[] | select(.name == \$n) | $2"; }
+# holds NAME CLIENT ID is true when exactly this session has the name.
+holds() { member "$1" "(.client == \"$2\" and .session == \"$3\")" | grep -qx true; }
+nobody_joined() { agent-bridge who --as helper-bot --json | jq -e 'all(.members[]; .session == null)' >/dev/null; }
+description=$(sed -n 's/^description: //p' "$plugin/skills/join/SKILL.md")
 joined() { member "$1" '.session != null'; }
 watched() { member "$1" '.watcher == "live"'; }
 messages() { agent-bridge export --json | jq -c '.threads[].messages[]'; }
