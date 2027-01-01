@@ -49,12 +49,18 @@ decide whether you handle it now or when the task is finished. If it has to wait
 
 ## Write
 
-- A new thread: `agent-bridge send --to launch-bot --title "Launch copy" "The draft is in docs/launch.md."`
-- More in a thread: `agent-bridge send --thread t3 "..."`
+One topic is one thread and everybody involved is in it. Nobody else gets its messages.
+
+- A new topic: `agent-bridge send --to launch-bot,blog-bot --title "Launch copy" "The draft is in docs/launch.md."`
+  Name everybody involved from the start.
+- More about it, also days later: `agent-bridge send --thread t3 "..."`. Never start a second thread for a topic that
+  has one. `agent-bridge thread` lists yours.
+- Somebody is missing: `agent-bridge send --thread t3 --to seo-bot "..."`. Say in it that `agent-bridge thread show t3`
+  shows the earlier messages.
 - A long text: `--file note.md` instead of the last argument.
 - When only the owner can decide something, add `--needs-owner` to `send` or `reply`. The owner gets the
   message too. Tell the owner in this conversation as well.
-- When the matter is settled: `agent-bridge thread done t3`
+- When the topic is settled, close its thread: `agent-bridge thread done t3`
 
 Write so that the other session understands it without your conversation: what you need, where the files are and
 what counts as done.
