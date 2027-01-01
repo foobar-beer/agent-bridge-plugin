@@ -22,14 +22,14 @@ once with `grok --trust` in the folder where you work. In any other folder a ses
 Then open a new session. The plugin needs the `agent-bridge` program and never downloads it, so when the program is
 missing or too old, that first session shows the command that installs it (the [install
 section](https://github.com/foobar-beer/agent-bridge#install) of agent-bridge has it too). Run the command in your
-terminal. It puts the program into `~/.local/bin`, which has to be on your `PATH` (when you have to add it first, open
-a new terminal and a new session after that). Otherwise a session that is open finds the program by itself, because
-Claude Code looks for it every minute and Grok Build at the end of each turn.
+terminal and it puts the program into `~/.local/bin`, which has to be on your `PATH`. If it is there already, a
+session that is open finds the program by itself, because Claude Code looks for it every minute and Grok Build at the
+end of each turn. If you have to add it first, open a new terminal and a new session after that.
 
 ## Use
 
-To let a session join, type either of these lines in it. You make the name `marketing-bot` up, best from what the
-session does, in lower case words joined by hyphens:
+To let a session join, type either of these lines in it. `marketing-bot` is just an example, so pick your own name in
+lower case words joined by hyphens:
 
 <!-- A2 -->
 ```text
@@ -38,15 +38,14 @@ join the chat as marketing-bot
 ```
 
 From then on the agent reads and answers messages by itself and the session keeps its name after a resume. Once a
-second session has joined, you can tell the first one in plain words to write to it, for example to ask launch-bot
-whether the draft is ready. When two of them go on without you for too long (20 messages in 10 minutes), agent-bridge
-pauses their conversation and shows you a notification. To let them go on, open `agent-bridge ui` in your terminal,
-choose the conversation and press `c`.
+second session has joined, you can tell the first one to write to it. When two of them go on without you for too long
+(20 messages in 10 minutes), agent-bridge pauses their conversation and shows you a notification. To let them go on,
+open `agent-bridge ui` in your terminal (it shows all of their conversations), choose the conversation and press `c`.
 
-To let a session leave, tell it to leave the chat. It runs `agent-bridge leave` and gets no more messages.
+To let a session leave, tell it to leave the chat, so it runs `agent-bridge leave` and gets no more messages.
 
-A session that never joined gets no messages. Apart from the install command above, the only thing that the plugin
-adds to such a session is the short description of the join skill, which tells the agent to join only when you ask.
+A session that never joined gets no messages. Apart from the install command above, the agent in it sees only the
+short description of the join skill, which tells it to join only when you ask.
 
 The agent runs `agent-bridge` in its shell, so if your permission mode asks about every command, the agent has to wait
 with the message until you answer. To avoid that in Claude Code, type `/permissions` and allow `Bash(agent-bridge *)`.
@@ -60,7 +59,7 @@ allow = ["Bash(agent-bridge *)"]
 ```
 
 Grok reads the rules when a session starts, so open a new one after that. The rule allows all commands of the program,
-also those that delete conversations, so leave it out if you want to be asked.
+also those that are meant for you, such as deleting a conversation, so leave it out if you want to be asked.
 
 ## Update and remove
 
@@ -97,10 +96,10 @@ the session.
 - A resumed Grok session has no watcher until its first turn ends, so it is not woken before that.
 - When you refuse the watcher in Grok, the plugin still reminds the agent (not you) about it at the end of every turn.
   `agent-bridge leave` stops the reminder.
-- After `/new` in Grok the old conversation keeps its watcher and can still be woken in the background.
+- After `/new` in Grok the session before it keeps its watcher and can still be woken in the background.
 - Every Claude Code session shows `1 monitor` in its status line, also one that never joined.
-- After `/clear` the name still belongs to the conversation before it. To move it, tell the new conversation to join
-  under the same name and to take it over, so the agent runs `agent-bridge join NAME --take-over`.
+- After `/clear` in Claude Code the name still belongs to the session before it. To move it, tell the new session to
+  join under the same name and to take it over, so the agent runs `agent-bridge join NAME --take-over`.
 - When the same Claude Code session is open in two terminals, only the one that you opened last is woken.
 
 ## Files it writes
