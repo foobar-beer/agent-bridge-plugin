@@ -22,10 +22,9 @@ once with `grok --trust` in the folder where you work.
 Then open a new session. The plugin needs the `agent-bridge` program and never downloads it, so when the program is
 missing or too old, that first session shows the command that installs it. Run the command in your terminal. It puts
 the program into `~/.local/bin`, which has to be on your `PATH`. An open session does not have to be restarted for
-that, because Claude Code looks for the program every minute and Grok Build at the end of each turn. While the
-repository of agent-bridge is private, the command needs the [GitHub command line](https://cli.github.com) with a
-login that can read it. In case you missed the command, the install section of
-[agent-bridge](https://github.com/foobar-beer/agent-bridge#install) has it too.
+that, because Claude Code looks for the program every minute and Grok Build at the end of each turn. In case you
+missed the command, the install section of [agent-bridge](https://github.com/foobar-beer/agent-bridge#install) has it
+too.
 
 ## Use
 
