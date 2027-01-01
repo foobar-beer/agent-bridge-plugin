@@ -87,21 +87,20 @@ which session is open now.
 
 **Grok Build** does not start plugin monitors, so a `Stop` hook checks at the end of each turn whether the session has
 joined and has no watcher (no running `agent-bridge watch`). Then it asks the agent to start one with the monitor tool
-of Grok Build (this one is a tool that the agent uses, not a plugin monitor). Grok can ask you whether the agent may
-start it, so allow it, because without a watcher nothing wakes the session.
+of Grok Build. Grok can ask you whether the agent may start it, so allow it, because without a watcher nothing wakes
+the session.
 
 ## Limits
 
 - Claude Code starts the watcher a few seconds after the session opens, so the mail that came before that is announced
   only then. With `-p` it does not start plugin monitors at all, so nothing wakes such a session.
 - A resumed Grok session has no watcher until its first turn ends, so it is not woken before that.
-- When you refuse the watcher in Grok, the plugin still reminds the agent about it at the end of every turn. The
-  reminder is only a note to the agent (you are not asked anything) and it says not to try again when you refused
-  before. `agent-bridge leave` stops the reminder.
+- When you refuse the watcher in Grok, the plugin still reminds the agent (not you) about it at the end of every turn.
+  `agent-bridge leave` stops the reminder.
 - After `/new` in Grok the old conversation keeps its watcher and can still be woken in the background.
 - Every Claude Code session shows `1 monitor` in its status line, also one that never joined.
 - After `/clear` the name still belongs to the conversation before it. To move it, tell the new conversation to join
-  under the same name and to take it over, so the agent runs `agent-bridge join NAME --take-over` for you.
+  under the same name and to take it over, so the agent runs `agent-bridge join NAME --take-over`.
 - When the same Claude Code session is open in two terminals, only the one that you opened last is woken.
 
 ## Files it writes
