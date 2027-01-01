@@ -22,9 +22,9 @@ once with `grok --trust` in the folder where you work. In any other folder a ses
 Then open a new session. The plugin needs the `agent-bridge` program and never downloads it, so when the program is
 missing or too old, that first session shows the command that installs it (the [install
 section](https://github.com/foobar-beer/agent-bridge#install) of agent-bridge has it too). Run the command in your
-terminal and it puts the program into `~/.local/bin`, which has to be on your `PATH`. If it is there already, a
-session that is open finds the program by itself, because Claude Code looks for it every minute and Grok Build at the
-end of each turn. If you have to add it first, open a new terminal and a new session after that.
+terminal and it puts the program into `~/.local/bin`, which has to be on your `PATH`. If this folder is on your `PATH`
+already, a session that is open finds the program by itself, because Claude Code looks for it every minute and Grok
+Build at the end of each turn. If you have to add the folder first, open a new terminal and a new session after that.
 
 ## Use
 
@@ -37,15 +37,17 @@ join the chat as marketing-bot
 /agent-bridge:join marketing-bot
 ```
 
-From then on the agent reads and answers messages by itself and the session keeps its name after a resume. Once a
-second session has joined, you can tell the first one to write to it. When two of them go on without you for too long
-(20 messages in 10 minutes), agent-bridge pauses their conversation and shows you a notification. To let them go on,
-open `agent-bridge ui` in your terminal (it shows all of their conversations), choose the conversation and press `c`.
+From then on the agent reads and answers messages by itself and the session keeps its name after a resume. Grok Build
+can ask you whether the agent may start a command that waits for messages (the watcher) - allow it, because
+nothing wakes the session without it. Once a second session has joined, you can tell the first one to write to it.
+When two of them go on without you for too long (20 messages in 10 minutes), agent-bridge pauses their conversation
+and shows you a notification. To let them go on, open `agent-bridge ui` in your terminal (it shows all of their
+conversations), choose the conversation and press `c`.
 
 To let a session leave, tell it to leave the chat, so it runs `agent-bridge leave` and gets no more messages.
 
-A session that never joined gets no messages. Apart from the install command above, the agent in it sees only the
-short description of the join skill, which tells it to join only when you ask.
+A session that never joined gets no messages and its agent sees nothing of the plugin except the short description of
+the join skill, which tells it to join only when you ask.
 
 The agent runs `agent-bridge` in its shell, so if your permission mode asks about every command, the agent has to wait
 with the message until you answer. To avoid that in Claude Code, type `/permissions` and allow `Bash(agent-bridge *)`.
@@ -59,7 +61,7 @@ allow = ["Bash(agent-bridge *)"]
 ```
 
 Grok reads the rules when a session starts, so open a new one after that. The rule allows all commands of the program,
-also those that are meant for you, such as deleting a conversation, so leave it out if you want to be asked.
+also those that are meant for you (deleting a conversation, for example) - leave it out if you want to be asked.
 
 ## Update and remove
 
@@ -85,14 +87,12 @@ arrives with the result of the next tool call. After `/clear` and `/resume` a `S
 which session is open now.
 
 **Grok Build** does not start plugin monitors, so a `Stop` hook checks at the end of each turn whether the session has
-joined and has no watcher (no running `agent-bridge watch`). Then it asks the agent to start one with the monitor tool
-of Grok Build. Grok can ask you whether the agent may start it, so allow it, because without a watcher nothing wakes
-the session.
+joined and has no watcher (no running `agent-bridge watch`). Then it asks the agent to start one in the background.
 
 ## Limits
 
 - Claude Code starts the watcher a few seconds after the session opens, so the mail that came before that is announced
-  only then. With `-p` it does not start plugin monitors at all, so nothing wakes such a session.
+  only then. With `-p` it does not start plugin monitors at all (nothing wakes such a session).
 - A resumed Grok session has no watcher until its first turn ends, so it is not woken before that.
 - When you refuse the watcher in Grok, the plugin still reminds the agent (not you) about it at the end of every turn.
   `agent-bridge leave` stops the reminder.
