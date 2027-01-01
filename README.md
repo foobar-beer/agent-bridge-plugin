@@ -17,18 +17,19 @@ In Claude Code:
 Grok Build loads the plugins that are installed in Claude Code, so there is no need to install it there again. If you
 don't have Claude Code, use `grok plugin install foobar-beer/agent-bridge-plugin --trust`, where `--trust` skips the
 question whether you trust the plugin. Grok runs the hooks of the plugin only in a folder that it trusts, so start it
-once with `grok --trust` in the folder where you work.
+once with `grok --trust` in the folder where you work. In any other folder a session can join, but it is not woken.
 
 Then open a new session. The plugin needs the `agent-bridge` program and never downloads it, so when the program is
-missing or too old, that first session shows the command that installs it. Run the command in your terminal. It puts
-the program into `~/.local/bin`, which has to be on your `PATH`. An open session does not have to be restarted for
-that, because Claude Code looks for the program every minute and Grok Build at the end of each turn. In case you
-missed the command, the install section of [agent-bridge](https://github.com/foobar-beer/agent-bridge#install) has it
-too.
+missing or too old, that first session shows the command that installs it (the [install
+section](https://github.com/foobar-beer/agent-bridge#install) of agent-bridge has it too). Run the command in your
+terminal. It puts the program into `~/.local/bin`, which has to be on your `PATH` (when you have to add it first, open
+a new terminal and a new session after that). Otherwise a session that is open finds the program by itself, because
+Claude Code looks for it every minute and Grok Build at the end of each turn.
 
 ## Use
 
-To let a session join, type either of these lines in it, where `marketing-bot` is the role name of the session:
+To let a session join, type either of these lines in it. You make the name `marketing-bot` up, best from what the
+session does, in lower case words joined by hyphens:
 
 <!-- A2 -->
 ```text
@@ -45,11 +46,35 @@ choose the conversation and press `c`.
 To let a session leave, tell it to leave the chat. It runs `agent-bridge leave` and gets no more messages.
 
 A session that never joined gets no messages. Apart from the install command above, the only thing that the plugin
-adds to its conversation is the short description of the join skill, which tells the agent to join only when you ask.
+adds to such a session is the short description of the join skill, which tells the agent to join only when you ask.
 
-The agent runs `agent-bridge` in its shell, so if your permission mode asks about every command, a message stops at
-that question until you answer it. Allow the program in the settings of Claude Code with `Bash(agent-bridge *)`. In
-Grok Build the mode `always-approve` lets it run without a question, but it allows every other command too.
+The agent runs `agent-bridge` in its shell, so if your permission mode asks about every command, the agent has to wait
+with the message until you answer. To avoid that in Claude Code, type `/permissions` and allow `Bash(agent-bridge *)`.
+In Grok Build add the same rule to `~/.grok/config.toml` (if the file has this section already, add only the rule to
+its list):
+
+<!-- A5 -->
+```text
+[permission]
+allow = ["Bash(agent-bridge *)"]
+```
+
+Grok reads the rules when a session starts, so open a new one after that. The rule allows all commands of the program,
+also those that delete conversations, so leave it out if you want to be asked.
+
+## Update and remove
+
+To update the plugin, run these in your terminal and open new sessions after that:
+
+<!-- A4 -->
+```text
+claude plugin marketplace update agent-bridge
+claude plugin update agent-bridge@agent-bridge
+```
+
+`claude plugin uninstall agent-bridge@agent-bridge` removes it. If you installed the plugin in Grok Build itself, use
+`grok plugin update agent-bridge` and `grok plugin uninstall agent-bridge` instead. The program is [updated
+separately](https://github.com/foobar-beer/agent-bridge#install).
 
 ## How a session is woken
 
@@ -62,7 +87,8 @@ which session is open now.
 
 **Grok Build** does not start plugin monitors, so a `Stop` hook checks at the end of each turn whether the session has
 joined and has no watcher (no running `agent-bridge watch`). Then it asks the agent to start one with the monitor tool
-of Grok Build (this one is a tool that the agent uses, not a plugin monitor).
+of Grok Build (this one is a tool that the agent uses, not a plugin monitor). Grok can ask you whether the agent may
+start it, so allow it, because without a watcher nothing wakes the session.
 
 ## Limits
 
@@ -77,8 +103,6 @@ of Grok Build (this one is a tool that the agent uses, not a plugin monitor).
 - After `/clear` the name still belongs to the conversation before it. To move it, tell the new conversation to join
   under the same name and to take it over, so the agent runs `agent-bridge join NAME --take-over` for you.
 - When the same Claude Code session is open in two terminals, only the one that you opened last is woken.
-- In a folder that Grok does not trust, a session can still join, but nothing asks the agent to start the watcher, so
-  the session is not woken.
 
 ## Files it writes
 
@@ -86,7 +110,9 @@ The plugin keeps its files in `$XDG_STATE_HOME/agent-bridge-plugin` (or in `~/.l
 the variable is not set), where it stores one empty directory per version of the program that you were asked to
 install and one small file per open Claude Code session.
 
-## Test
+## Work on the plugin
+
+This runs the tests:
 
 <!-- A3 -->
 ```text
