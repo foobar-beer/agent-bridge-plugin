@@ -4,10 +4,7 @@
 # a newer version is required.
 CLI=agent-bridge
 CLI_VERSION=v0.0.0-20261231142420
-# This works while the repository of agent-bridge is private. When it is public, replace it with
-#   curl -fsSL https://raw.githubusercontent.com/foobar-beer/agent-bridge/main/install.sh | sh
-# and remove the sentence about gh from README.md.
-CLI_INSTALL='gh api repos/foobar-beer/agent-bridge/contents/install.sh -H "Accept: application/vnd.github.raw" | sh'
+CLI_INSTALL='curl -fsSL https://raw.githubusercontent.com/foobar-beer/agent-bridge/main/install.sh | sh'
 
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/agent-bridge-plugin
 
